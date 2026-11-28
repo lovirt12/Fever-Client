@@ -218,6 +218,30 @@ export const botConfig = {
 
     // Role IDs allowed to manage/support tickets.
     supportRoles: [],
+   
+    panels: [
+      {
+        id: "purchase",
+        label: "Purchase",
+        emoji: "💸",
+        style: "Primary",
+        category: null,
+      },
+      {
+        id: "support",
+        label: "Support",
+        emoji: "🛠️",
+        style: "Primary",
+        category: null,
+      },
+      {
+        id: "client_crashes",
+        label: "Client crashes",
+        emoji: "🐛",
+        style: "Primary",
+        category: null,
+      },
+    ],
 
     // Priority options users/staff can assign.
     priorities: {
