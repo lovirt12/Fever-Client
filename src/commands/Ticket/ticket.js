@@ -1,5 +1,6 @@
-import { getColor } from '../../config/bot.js';
+import botConfig, { getColor } from '../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
+import { StringSelectMenuBuilder } from 'discord.js';
 import { createEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
 import { getGuildConfig, setGuildConfig } from '../../services/config/guildConfig.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
@@ -136,19 +137,55 @@ const panelMessage = interaction.options.getString("panel_message") || "Click th
             const maxTicketsPerUser = interaction.options.getInteger("max_tickets_per_user") || 3;
 const dmOnClose = interaction.options.getBoolean("dm_on_close") !== false;
 
-            const setupEmbed = createEmbed({ 
-                title: "Support Tickets", 
-description: panelMessage,
-                color: getColor('info')
-            });
+           
+const setupEmbed = createEmbed({
+    title: "🎫 Fever Client Support",
+    description: [
+        "Select a category below to open a ticket.",
+        "",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "**🎟️ Ticket categories**",
+        "🛠️ **Support** — Get help with Fever Client",
+        "🐛 **Client Crashes** — Crashes, bugs or launching issues",
+        "💸 **Purchase** — Purchase Fever Client",
+        "",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "**ⓘ Before You Open One**",
+        "**1.** Do not create troll tickets.",
+        "**2.** Be patient while waiting for staff.",
+        "**3.** Only open one ticket at a time.",
+        "━━━━━━━━━━━━━━━━━━━━"
+    ].join("\n"),
+    color: "#2B2D31"
+});
 
-            const ticketButton = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setCustomId("create_ticket")
-.setLabel(buttonLabel)
-                    .setStyle(ButtonStyle.Primary)
-                    .setEmoji("📩"),
-            );
+const ticketButton = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+        .setCustomId("ticket_select")
+        .setPlaceholder("Select a ticket type")
+        .setMinValues(1)
+        .setMaxValues(1)
+        .addOptions([
+            {
+                label: "Support",
+                description: "Get help with Fever Client",
+                value: "support",
+                emoji: "🛠️"
+            },
+            {
+                label: "Client Crashes",
+                description: "Crashes, bugs or launching issues",
+                value: "client_crashes",
+                emoji: "🐛"
+            },
+            {
+                label: "Purchase",
+                description: "Purchase Fever Client",
+                value: "purchase",
+                emoji: "💸"
+            }
+        ])
+);
 
             try {
                 const sentPanel = await panelChannel.send({
