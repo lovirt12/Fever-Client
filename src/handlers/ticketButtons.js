@@ -104,7 +104,7 @@ async function ensureTicketPermission(interaction, client, actionLabel, options 
 
 const createTicketHandler = {
   name: 'create_ticket',
-  async execute(interaction, client) {
+  async execute(interaction, client, args = []) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
@@ -125,9 +125,20 @@ const createTicketHandler = {
         return await replyUserError(interaction, { type: ErrorTypes.UNKNOWN, message: `You have reached the maximum number of open tickets (${maxTicketsPerUser}).\n\nPlease close your existing tickets before creating a new one.\n\n**Current Tickets:** ${currentTicketCount}/${maxTicketsPerUser}` });
       }
       
-      const modal = new ModalBuilder()
-        .setCustomId('create_ticket_modal')
-        .setTitle('Create a Ticket');
+     const ticketTypes = {
+    support: 'Support',
+    client_crashes: 'Client Crashes',
+    purchase: 'Purchase'
+};
+
+const ticketType = args[0];
+const ticketLabel = Object.hasOwn(ticketTypes, ticketType)
+    ? ticketTypes[ticketType]
+    : 'General';
+
+const modal = new ModalBuilder()
+    .setCustomId(`create_ticket_modal:${ticketLabel}`)
+    .setTitle(`${ticketLabel} Ticket`);
 
       const reasonInput = new TextInputBuilder()
         .setCustomId('reason')
@@ -152,14 +163,15 @@ const createTicketHandler = {
 
 const createTicketModalHandler = {
   name: 'create_ticket_modal',
-  async execute(interaction, client) {
+  async execute(interaction, client, args = []) {
     try {
       if (!(await ensureGuildContext(interaction))) return;
 
       const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
       if (!deferSuccess) return;
       
-      const reason = interaction.fields.getTextInputValue('reason');
+     const ticketType = args[0] || 'General';
+const reason = `[${ticketType}] ${interaction.fields.getTextInputValue('reason')}`;
       const config = await getGuildConfig(client, interaction.guildId);
       const categoryId = config.ticketCategoryId || null;
       
