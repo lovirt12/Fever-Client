@@ -374,10 +374,7 @@ export default {
 
     await handler.execute(interaction, client, [ticketType]);
 
-    await interaction.message.edit({
-        components: interaction.message.components
-    }).catch(() => {});
-
+   
     return;
 }
           const [customId, ...args] = interaction.customId.split(':');
