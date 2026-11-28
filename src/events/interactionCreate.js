@@ -360,6 +360,23 @@ export default {
             }, interactionTraceContext));
           }
         } else if (interaction.isStringSelectMenu()) {
+          if (interaction.customId === 'ticket_select') {
+    const ticketType = interaction.values[0];
+    const handler = client.buttons.get('create_ticket');
+
+    if (!handler) {
+        await interaction.reply({
+            content: 'Ticket handler unavailable.',
+            flags: MessageFlags.Ephemeral
+        });
+        return;
+    }
+
+    await handler.execute(interaction, client, [ticketType]);
+
+   
+    return;
+}
           const [customId, ...args] = interaction.customId.split(':');
           const selectMenu = client.selectMenus.get(customId);
 
