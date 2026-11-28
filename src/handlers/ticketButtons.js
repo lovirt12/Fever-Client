@@ -139,17 +139,43 @@ const ticketLabel = Object.hasOwn(ticketTypes, ticketType)
 const modal = new ModalBuilder()
     .setCustomId(`create_ticket_modal:${ticketLabel}`)
     .setTitle(`${ticketLabel} Ticket`);
+const questions = {
+    Support: [
+        'What is the problem?',
+        'Do you think we can fix this problem?'
+    ],
+    'Client Crashes': [
+        'What happened?',
+        'Details'
+    ],
+    Purchase: [
+        'Daily, Monthly or Lifetime?',
+        'Payment methods'
+    ]
+};
 
-      const reasonInput = new TextInputBuilder()
-        .setCustomId('reason')
-        .setLabel('Why are you creating this ticket?')
+const selectedQuestions = questions[ticketLabel] || [
+    'Why are you creating this ticket?'
+];
+
+selectedQuestions.forEach((question, index) => {
+    const input = new TextInputBuilder()
+        .setCustomId(`question_${index}`)
+        .setLabel(question)
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('Describe your issue...')
         .setRequired(true)
-        .setMaxLength(1000);
+        .setMaxLength(400);
 
-      const actionRow = new ActionRowBuilder().addComponents(reasonInput);
-      modal.addComponents(actionRow);
+    if (question === 'Payment methods') {
+        input.setPlaceholder(
+            'Can you pay with the payment methods that are listed?'
+        );
+    }
+
+    modal.addComponents(
+        new ActionRowBuilder().addComponents(input)
+    );
+});
 
       await interaction.showModal(modal);
     } catch (error) {
@@ -171,7 +197,10 @@ const createTicketModalHandler = {
       if (!deferSuccess) return;
       
      const ticketType = args[0] || 'General';
-const reason = `[${ticketType}] ${interaction.fields.getTextInputValue('reason')}`;
+const answers = [...interaction.fields.fields.values()]
+    .map(field => field.value);
+
+const reason = `[${ticketType}]\n\n${answers.join('\n\n')}`;
       const config = await getGuildConfig(client, interaction.guildId);
       const categoryId = config.ticketCategoryId || null;
       
