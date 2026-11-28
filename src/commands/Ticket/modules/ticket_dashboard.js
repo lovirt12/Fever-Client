@@ -81,18 +81,53 @@ async function persistPanelMessageId(client, guildId, guildConfig, messageId) {
 
 function buildPanelEmbed(config) {
     return new EmbedBuilder()
-        .setTitle('Support Tickets')
-        .setDescription(config.ticketPanelMessage || 'Click the button below to create a support ticket.')
-        .setColor(getColor('info'));
+        .setTitle('🎫 Fever Client Support')
+        .setDescription([
+            'Select a category below to open a ticket.',
+            '',
+            '━━━━━━━━━━━━━━━━━━━━',
+            '**🎟️ Ticket categories**',
+            '🛠️ **Support** — Get help with Fever Client',
+            '🐛 **Client Crashes** — Crashes, bugs or launching issues',
+            '💸 **Purchase** — Purchase Fever Client',
+            '',
+            '━━━━━━━━━━━━━━━━━━━━',
+            '**ⓘ Before You Open One**',
+            '**1.** Do not create troll tickets.',
+            '**2.** Be patient while waiting for staff.',
+            '**3.** Only open one ticket at a time.',
+            '━━━━━━━━━━━━━━━━━━━━'
+        ].join('\n'))
+        .setColor('#2B2D31');
 }
 
 function buildPanelButtonRow(config) {
     return new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-            .setCustomId('create_ticket')
-            .setLabel(config.ticketButtonLabel || 'Create Ticket')
-            .setStyle(ButtonStyle.Primary)
-            .setEmoji('📩'),
+        new StringSelectMenuBuilder()
+            .setCustomId('ticket_select')
+            .setPlaceholder('Select a ticket type')
+            .setMinValues(1)
+            .setMaxValues(1)
+            .addOptions([
+                {
+                    label: 'Support',
+                    description: 'Get help with Fever Client',
+                    value: 'support',
+                    emoji: '🛠️'
+                },
+                {
+                    label: 'Client Crashes',
+                    description: 'Crashes, bugs or launching issues',
+                    value: 'client_crashes',
+                    emoji: '🐛'
+                },
+                {
+                    label: 'Purchase',
+                    description: 'Purchase Fever Client',
+                    value: 'purchase',
+                    emoji: '💸'
+                }
+            ])
     );
 }
 
