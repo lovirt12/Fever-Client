@@ -1,6 +1,3 @@
-Kopieer alles hieronder en vervang de inhoud van `src/commands/Ticket/ticket.js` ermee. De optie **Media** 🎥 staat in het paneelmenu met de tekst **“get media for the client!”**
-
-```js
 import botConfig, { getColor } from '../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { StringSelectMenuBuilder } from 'discord.js';
