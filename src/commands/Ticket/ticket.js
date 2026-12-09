@@ -341,4 +341,3 @@ const ticketButton = new ActionRowBuilder().addComponents(
         }
     }
 };
-```
