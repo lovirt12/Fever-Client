@@ -154,7 +154,7 @@ const questions = {
         'Payment methods'
     ],
     Media: [
-        'What media do you need for the client?'
+        'did you meet the Requirements for Ruined Media??'
     ]
 };
 
