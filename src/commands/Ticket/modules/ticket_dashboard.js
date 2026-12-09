@@ -81,15 +81,15 @@ async function persistPanelMessageId(client, guildId, guildConfig, messageId) {
 
 function buildPanelEmbed(config) {
     return new EmbedBuilder()
-        .setTitle('🎫 Fever Client Support')
+        .setTitle('🎫 Ruined Client Support')
         .setDescription([
             'Select a category below to open a ticket.',
             '',
             '━━━━━━━━━━━━━━━━━━━━',
             '**🎟️ Ticket categories**',
-            '🛠️ **Support** — Get help with Fever Client',
+            '🛠️ **Support** — Get help with Ruined Client',
             '🐛 **Client Crashes** — Crashes, bugs or launching issues',
-            '💸 **Purchase** — Purchase Fever Client',
+            '💸 **Purchase** — Purchase Ruined Client',
             '🎥 **Media** — get media for the client!',
             '',
             '━━━━━━━━━━━━━━━━━━━━',
@@ -112,7 +112,7 @@ function buildPanelButtonRow(config) {
             .addOptions([
                 {
                     label: 'Support',
-                    description: 'Get help with Fever Client',
+                    description: 'Get help with Ruined Client',
                     value: 'support',
                     emoji: '🛠️'
                 },
@@ -124,7 +124,7 @@ function buildPanelButtonRow(config) {
                 },
                 {
                     label: 'Purchase',
-                    description: 'Purchase Fever Client',
+                    description: 'Purchase Ruined Client',
                     value: 'purchase',
                     emoji: '💸'
                 },
