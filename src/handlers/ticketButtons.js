@@ -19,6 +19,42 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
+const TICKET_ROLE_ENV = {
+  Support: 'TICKET_ROLES_SUPPORT',
+  'Client Crashes': 'TICKET_ROLES_CLIENT_CRASHES',
+  Purchase: 'TICKET_ROLES_PURCHASE',
+  Media: 'TICKET_ROLES_MEDIA',
+  General: 'TICKET_ROLES_GENERAL'
+};
+
+function getRolesForTicketType(ticketType) {
+  const raw = process.env[TICKET_ROLE_ENV[ticketType]] || '';
+  return raw.split(',').map(id => id.trim()).filter(Boolean);
+}
+
+async function applyCategoryAccess(interaction, channel, ticketType, config) {
+  const allowed = getRolesForTicketType(ticketType);
+  if (!allowed.length) return;
+
+  const staffRoleId = config.ticketStaffRoleId || process.env.TICKET_STAFF_ROLE_ID;
+  if (staffRoleId && !allowed.includes(staffRoleId)) {
+    await channel.permissionOverwrites
+      .edit(staffRoleId, { ViewChannel: false })
+      .catch(err => logger.warn('Could not hide ticket from staff role:', err));
+  }
+
+  for (const roleId of allowed) {
+    const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
+    if (!role) {
+      logger.warn(`Ticket role ${roleId} for "${ticketType}" not found`);
+      continue;
+    }
+    await channel.permissionOverwrites
+      .edit(role, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true, AttachFiles: true })
+      .catch(err => logger.warn(`Could not give role ${roleId} access:`, err));
+  }
+}
+
 async function ensureGuildContext(interaction) {
   if (interaction.inGuild()) {
     return true;
@@ -154,7 +190,7 @@ const questions = {
         'Payment methods'
     ],
     Media: [
-        'Did you meet the requirements for media?'
+        'Did you meet the Ruined Media requirements?'
     ]
 };
 
@@ -214,6 +250,7 @@ const reason = `[${ticketType}]\n\n${answers.join('\n\n')}`;
         categoryId,
         reason
       );
+            await applyCategoryAccess(interaction, channel, ticketType, config);
       await interaction.editReply({
         embeds: [successEmbed(
           'Ticket Created',
