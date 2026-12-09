@@ -1,3 +1,6 @@
+Kopieer alles hieronder en vervang de inhoud van `src/commands/Ticket/ticket.js` ermee. De optie **Media** 🎥 staat in het paneelmenu met de tekst **“get media for the client!”**
+
+```js
 import botConfig, { getColor } from '../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { StringSelectMenuBuilder } from 'discord.js';
@@ -148,6 +151,7 @@ const setupEmbed = createEmbed({
         "🛠️ **Support** — Get help with Fever Client",
         "🐛 **Client Crashes** — Crashes, bugs or launching issues",
         "💸 **Purchase** — Purchase Fever Client",
+        "🎥 **Media** — get media for the client!",
         "",
         "━━━━━━━━━━━━━━━━━━━━",
         "**ⓘ Before You Open One**",
@@ -183,6 +187,12 @@ const ticketButton = new ActionRowBuilder().addComponents(
                 description: "Purchase Fever Client",
                 value: "purchase",
                 emoji: "💸"
+            },
+            {
+                label: "Media",
+                description: "get media for the client!",
+                value: "media",
+                emoji: "🎥"
             }
         ])
 );
@@ -334,3 +344,4 @@ const ticketButton = new ActionRowBuilder().addComponents(
         }
     }
 };
+```
