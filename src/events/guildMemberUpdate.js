@@ -10,6 +10,22 @@ export default {
     try {
       if (!newMember.guild) return;
 
+      // Server tag -> role
+      const roleId = process.env.TAG_ROLE_ID;
+      if (roleId) {
+        const pg = newMember.user.primaryGuild;
+        const hasTag =
+          pg?.identityEnabled === true && pg.identityGuildId === newMember.guild.id;
+        const hasRole = newMember.roles.cache.has(roleId);
+
+        if (hasTag && !hasRole) {
+          await newMember.roles.add(roleId, 'Equipped server tag');
+        } else if (!hasTag && hasRole) {
+          await newMember.roles.remove(roleId, 'Removed server tag');
+        }
+      }
+
+      // Nickname change logging (existing code)
       if (oldMember.nickname !== newMember.nickname) {
         await logEvent({
           client: newMember.client,
@@ -25,14 +41,13 @@ export default {
             ],
             thumbnail: newMember.user.displayAvatarURL({ dynamic: true }),
             userId: newMember.user.id,
-          }
+          },
         });
 
         return;
       }
-
     } catch (error) {
       logger.error('Error in guildMemberUpdate event:', error);
     }
-  }
+  },
 };
