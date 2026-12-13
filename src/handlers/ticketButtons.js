@@ -54,6 +54,17 @@ async function applyCategoryAccess(interaction, channel, ticketType, config) {
       .catch(err => logger.warn(`Could not give role ${roleId} access:`, err));
   }
 }
+function memberHasCategoryRole(interaction) {
+  const memberRoles = interaction.member?.roles?.cache;
+  if (!memberRoles) return false;
+  return Object.values(TICKET_ROLE_ENV).some(envName =>
+    (process.env[envName] || '')
+      .split(',')
+      .map(id => id.trim())
+      .filter(Boolean)
+      .some(id => memberRoles.has(id))
+  );
+}
 
 async function ensureGuildContext(interaction) {
   if (interaction.inGuild()) {
@@ -100,7 +111,7 @@ async function assertTicketPermission(interaction, client, actionLabel, options 
     );
   }
 
-  const allowed = allowTicketCreator ? context.canCloseTicket : context.canManageTicket;
+ const allowed = (allowTicketCreator ? context.canCloseTicket : context.canManageTicket) || memberHasCategoryRole(interaction);
   if (!allowed) {
     const permissionMessage = allowTicketCreator
       ? 'You must have **Manage Channels**, the configured **Ticket Staff Role**, or be the **ticket creator**.'
